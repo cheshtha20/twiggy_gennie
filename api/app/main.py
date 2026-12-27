@@ -1,4 +1,5 @@
 """FastAPI application entrypoint mounting REST (/api/*) and MCP (/mcp)."""
+from fastapi.middleware.cors import CORSMiddleware
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
@@ -30,19 +31,22 @@ def create_app() -> FastAPI:
             yield
 
     application = FastAPI(
+        
         title="Twiggy Genie API & MCP Server",
         version="1.0.0",
         lifespan=lifespan,
     )
     application.state.mcp_server = mcp_server
 
-    application.add_middleware(
-        CORSMiddleware,
-        allow_origins=settings.cors_origin_list,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+    app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://twiggy-gennie-5up2-misq6jula-cheshtha.vercel.app",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
     @application.exception_handler(DomainError)
     async def domain_error_handler(request: Request, exc: DomainError) -> JSONResponse:
