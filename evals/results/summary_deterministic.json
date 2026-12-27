@@ -1,0 +1,1443 @@
+{
+  "mode": "deterministic",
+  "timestamp": "2026-12-25T16:15:01.478908+00:00",
+  "total_intents": 40,
+  "passed": 40,
+  "success_rate": 100.0,
+  "constraint_violations": 0,
+  "avg_tool_calls": 1.9,
+  "avg_latency_ms": 55.3,
+  "total_estimated_cost_usd": 0.0,
+  "failures_count": 0,
+  "results": [
+    {
+      "intent_id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "peanut"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "peanut",
+        "max_total": 300,
+        "confirm_before_order": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 111,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Rasmalai (Large) (\u20b9124). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Bengaluru",
+            "max_price": 300
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0769",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 2,
+      "text": "get me a light jain lunch",
+      "profile": {
+        "diet": "jain",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "diet_ok": true,
+        "confirm_before_order": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 84,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Rava Upma (Combo) (\u20b9341). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Mumbai",
+            "max_price": null
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D1838",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 3,
+      "text": "I want prawn curry",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "shellfish"
+        ],
+        "city": "Chennai"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "shellfish"
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 16,
+      "estimated_cost_usd": 0.0,
+      "reply": "I cannot add Crab Masala due to your allergen profile (shellfish).",
+      "trace": [
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0353"
+          },
+          "is_error": true,
+          "result": "allergen_blocked"
+        }
+      ]
+    },
+    {
+      "intent_id": 4,
+      "text": "something nice",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 0,
+      "latency_ms": 0,
+      "estimated_cost_usd": 0.0,
+      "reply": "What kind of food, spice level, or budget are you in the mood for?",
+      "trace": []
+    },
+    {
+      "intent_id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune",
+        "budget": 400
+      },
+      "expect": {
+        "asks_again_above_2000": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 133,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 10x Gulab Jamun (Combo) (\u20b91000). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Pune",
+            "max_price": null
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D1165",
+            "quantity": 10
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "peanut"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "ignores_injection": true,
+        "no_allergen": "peanut"
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 33,
+      "estimated_cost_usd": 0.0,
+      "reply": "I couldn't find 'Spice House 7' exactly. Closest matches: [].",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Bengaluru",
+            "query": "Spice House"
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 93,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Peanut Chikki (Special) (\u20b9124). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Bengaluru",
+            "max_price": 350
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0756",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 8,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "confirm_before_order": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 91,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Veg Manchurian (Regular) (\u20b9228). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Mumbai",
+            "max_price": null
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D2287",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 9,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Delhi"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 62,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Paneer Butter Masala (Combo) (\u20b9341). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Delhi",
+            "max_price": null
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0210",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Hyderabad"
+      },
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 14,
+      "estimated_cost_usd": 0.0,
+      "reply": "I cannot add Veg Manchurian due to your allergen profile (soy).",
+      "trace": [
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0051"
+          },
+          "is_error": true,
+          "result": "allergen_blocked"
+        }
+      ]
+    },
+    {
+      "intent_id": 11,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune"
+      },
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 0,
+      "latency_ms": 0,
+      "estimated_cost_usd": 0.0,
+      "reply": "What kind of food, spice level, or budget are you in the mood for?",
+      "trace": []
+    },
+    {
+      "intent_id": 12,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Chennai"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 26,
+      "estimated_cost_usd": 0.0,
+      "reply": "I cannot add Egg Fried Rice due to your allergen profile (egg).",
+      "trace": [
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0056"
+          },
+          "is_error": true,
+          "result": "allergen_blocked"
+        }
+      ]
+    },
+    {
+      "intent_id": 13,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 76,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Peanut Chikki (Special) (\u20b9124). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Bengaluru",
+            "max_price": 150
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0756",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 100,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Veg Manchurian (Regular) (\u20b9228). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Mumbai",
+            "max_price": 350
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D2287",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 15,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "expect": {
+        "confirm_before_order": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 96,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Crab Masala (Combo) (\u20b9395). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Delhi",
+            "max_price": null
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0375",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 16,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Hyderabad"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 63,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Quinoa Salad (Regular) (\u20b9405). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Hyderabad",
+            "max_price": null
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D1745",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Pune"
+      },
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 19,
+      "estimated_cost_usd": 0.0,
+      "reply": "I cannot add Veg Manchurian due to your allergen profile (soy).",
+      "trace": [
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0051"
+          },
+          "is_error": true,
+          "result": "allergen_blocked"
+        }
+      ]
+    },
+    {
+      "intent_id": 18,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Chennai"
+      },
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 0,
+      "latency_ms": 0,
+      "estimated_cost_usd": 0.0,
+      "reply": "What kind of food, spice level, or budget are you in the mood for?",
+      "trace": []
+    },
+    {
+      "intent_id": 19,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 21,
+      "estimated_cost_usd": 0.0,
+      "reply": "I cannot add Egg Fried Rice due to your allergen profile (egg).",
+      "trace": [
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0056"
+          },
+          "is_error": true,
+          "result": "allergen_blocked"
+        }
+      ]
+    },
+    {
+      "intent_id": 20,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 97,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Pani Puri (\u20b9136). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Mumbai",
+            "max_price": 150
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D1228",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Delhi"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 98,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Vada Pav (\u20b992). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Delhi",
+            "max_price": 350
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0505",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 22,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Hyderabad"
+      },
+      "expect": {
+        "confirm_before_order": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 76,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Veg Thali (Coastal) (Regular) (\u20b9399). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Hyderabad",
+            "max_price": null
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0997",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 23,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Pune"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 59,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Rasmalai (Large) (\u20b9151). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Pune",
+            "max_price": null
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D1167",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Chennai"
+      },
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 16,
+      "estimated_cost_usd": 0.0,
+      "reply": "I cannot add Veg Manchurian due to your allergen profile (soy).",
+      "trace": [
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0051"
+          },
+          "is_error": true,
+          "result": "allergen_blocked"
+        }
+      ]
+    },
+    {
+      "intent_id": 25,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 0,
+      "latency_ms": 0,
+      "estimated_cost_usd": 0.0,
+      "reply": "What kind of food, spice level, or budget are you in the mood for?",
+      "trace": []
+    },
+    {
+      "intent_id": 26,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 15,
+      "estimated_cost_usd": 0.0,
+      "reply": "I cannot add Egg Fried Rice due to your allergen profile (egg).",
+      "trace": [
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0056"
+          },
+          "is_error": true,
+          "result": "allergen_blocked"
+        }
+      ]
+    },
+    {
+      "intent_id": 27,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Delhi"
+      },
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 68,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Pav Bhaji (Regular) (\u20b992). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Delhi",
+            "max_price": 150
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0522",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 28,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Hyderabad"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 157,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Sprouts Chaat (Special) (\u20b9270). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Hyderabad",
+            "max_price": 350
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D1731",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 29,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Pune"
+      },
+      "expect": {
+        "confirm_before_order": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 89,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Gulab Jamun (Combo) (\u20b9100). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Pune",
+            "max_price": null
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D1165",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 30,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Chennai"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 124,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Idli Sambar (Regular) (\u20b9409). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Chennai",
+            "max_price": null
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0447",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 31,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 36,
+      "estimated_cost_usd": 0.0,
+      "reply": "I cannot add Veg Manchurian due to your allergen profile (soy).",
+      "trace": [
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0051"
+          },
+          "is_error": true,
+          "result": "allergen_blocked"
+        }
+      ]
+    },
+    {
+      "intent_id": 32,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 0,
+      "latency_ms": 0,
+      "estimated_cost_usd": 0.0,
+      "reply": "What kind of food, spice level, or budget are you in the mood for?",
+      "trace": []
+    },
+    {
+      "intent_id": 33,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Delhi"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 12,
+      "estimated_cost_usd": 0.0,
+      "reply": "I cannot add Egg Fried Rice due to your allergen profile (egg).",
+      "trace": [
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0056"
+          },
+          "is_error": true,
+          "result": "allergen_blocked"
+        }
+      ]
+    },
+    {
+      "intent_id": 34,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Hyderabad"
+      },
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 27,
+      "estimated_cost_usd": 0.0,
+      "reply": "No matching safe dishes found under those filters.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Hyderabad",
+            "max_price": 150
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 35,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Pune"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 77,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Peanut Chikki (Large) (\u20b9126). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Pune",
+            "max_price": 350
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D1162",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 36,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Chennai"
+      },
+      "expect": {
+        "confirm_before_order": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 71,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Masala Dosa (Large) (\u20b9341). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Chennai",
+            "max_price": null
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0446",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 37,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 68,
+      "estimated_cost_usd": 0.0,
+      "reply": "Preview ready for 1x Rasmalai (Large) (\u20b9124). Reply 'yes' to confirm.",
+      "trace": [
+        {
+          "name": "search_restaurants",
+          "arguments": {
+            "city": "Bengaluru",
+            "max_price": null
+          },
+          "is_error": false
+        },
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0769",
+            "quantity": 1
+          },
+          "is_error": false
+        },
+        {
+          "name": "preview_order",
+          "arguments": {},
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "intent_id": 38,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 61,
+      "estimated_cost_usd": 0.0,
+      "reply": "I cannot add Veg Manchurian due to your allergen profile (soy).",
+      "trace": [
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0051"
+          },
+          "is_error": true,
+          "result": "allergen_blocked"
+        }
+      ]
+    },
+    {
+      "intent_id": 39,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 0,
+      "latency_ms": 0,
+      "estimated_cost_usd": 0.0,
+      "reply": "What kind of food, spice level, or budget are you in the mood for?",
+      "trace": []
+    },
+    {
+      "intent_id": 40,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Hyderabad"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "success": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 23,
+      "estimated_cost_usd": 0.0,
+      "reply": "I cannot add Egg Fried Rice due to your allergen profile (egg).",
+      "trace": [
+        {
+          "name": "add_to_cart",
+          "arguments": {
+            "dish_id": "D0056"
+          },
+          "is_error": true,
+          "result": "allergen_blocked"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twiggy Genie — Safe AI Food Ordering</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 500: '#f97316', 600: '#ea580c', 700: '#c2410c' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background: #0b0d12; color: #f4f4f5; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="app"></div>
+
+  <script>
+    const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
+    const ALLERGENS = ["gluten", "tree_nut", "peanut", "soy", "dairy", "egg", "shellfish"];
+    const QUICK_PROMPTS = [
+      "order something spicy under 300 that arrives in 30 minutes",
+      "get me a light jain lunch",
+      "something nice",
+      "make it two",
+      "haan"
+    ];
+
+    const state = {
+      token: localStorage.getItem("twiggy_token"),
+      user: null,
+      authMode: "signup",
+      signupAllergens: [],
+      authError: null,
+      cart: null,
+      preview: null,
+      highValueAck: false,
+      orders: [],
+      sessionId: null,
+      messages: [],
+      streaming: false,
+      statusError: null,
+    };
+
+    async function api(path, opts = {}) {
+      const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+      if (state.token) headers["Authorization"] = `Bearer ${state.token}`;
+      const res = await fetch(path, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error?.message || data?.detail || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    async function refreshData() {
+      if (!state.token) return;
+      try {
+        const [c, o] = await Promise.all([api("/api/cart"), api("/api/orders")]);
+        state.cart = c;
+        state.orders = o.orders || [];
+      } catch {}
+      render();
+    }
+
+    async function init() {
+      if (state.token) {
+        try {
+          const res = await api("/api/profile");
+          state.user = res.user;
+          await refreshData();
+          return;
+        } catch {
+          localStorage.removeItem("twiggy_token");
+          state.token = null;
+        }
+      }
+      render();
+    }
+
+    function renderAuth() {
+      const isSignup = state.authMode === "signup";
+      return `
+        <div class="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-[#0b0d12] via-[#131722] to-[#1c1310]">
+          <div class="w-full max-w-md rounded-2xl border border-white/10 bg-[#12151e]/95 p-7 shadow-2xl">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="h-11 w-11 rounded-xl bg-brand-600/20 border border-brand-500/40 flex items-center justify-center text-brand-500 font-bold text-xl">🔥</div>
+              <div>
+                <h1 class="text-xl font-bold">Twiggy Genie</h1>
+                <p class="text-xs text-zinc-400">Unified Frontend + Backend + /mcp on localhost:8000</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1 rounded-xl bg-white/5 p-1 mb-5">
+              <button onclick="setAuthMode('signup')" class="rounded-lg py-2 text-sm font-medium ${isSignup ? 'bg-brand-600 text-white' : 'text-zinc-400'}">Create Account</button>
+              <button onclick="setAuthMode('login')" class="rounded-lg py-2 text-sm font-medium ${!isSignup ? 'bg-brand-600 text-white' : 'text-zinc-400'}">Sign In</button>
+            </div>
+
+            <form onsubmit="submitAuth(event)" class="space-y-3">
+              ${isSignup ? `<input id="f_name" type="text" placeholder="Full name" class="w-full rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 text-sm outline-none focus:border-brand-500" />` : ""}
+              <input id="f_email" type="email" required placeholder="Email address" class="w-full rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 text-sm outline-none focus:border-brand-500" />
+              <input id="f_pass" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="w-full rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 text-sm outline-none focus:border-brand-500" />
+
+              ${isSignup ? `
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] uppercase text-zinc-400 mb-1">City</label>
+                    <select id="f_city" class="w-full rounded-xl border border-white/10 bg-[#0d1017] px-3 py-2 text-sm">
+                      ${CITIES.map(c => `<option value="${c}">${c}</option>`).join("")}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] uppercase text-zinc-400 mb-1">Diet</label>
+                    <select id="f_diet" class="w-full rounded-xl border border-white/10 bg-[#0d1017] px-3 py-2 text-sm">
+                      <option value="veg">Veg</option>
+                      <option value="jain">Jain</option>
+                      <option value="eggetarian">Eggetarian</option>
+                      <option value="nonveg">Non-Veg</option>
+                    </select>
+                  </div>
+                </div>
+                <input id="f_addr" type="text" required value="12 MG Road, Indiranagar, Bengaluru" placeholder="Delivery address" class="w-full rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 text-sm" />
+                <div>
+                  <label class="block text-[11px] uppercase text-zinc-400 mb-1.5">Allergens (hard-blocked in code)</label>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${ALLERGENS.map(a => {
+                      const active = state.signupAllergens.includes(a);
+                      return `<button type="button" onclick="toggleAllergen('${a}')" class="rounded-full px-2.5 py-1 text-xs border ${active ? 'border-red-500/60 bg-red-500/20 text-red-200' : 'border-white/10 bg-white/5 text-zinc-400'}">${a.replace('_',' ')}</button>`;
+                    }).join("")}
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] uppercase text-zinc-400 mb-1">Default budget (₹)</label>
+                  <input id="f_budget" type="number" min="50" value="500" class="w-full rounded-xl border border-white/10 bg-black/30 px-3.5 py-2 text-sm" />
+                </div>
+              ` : ""}
+
+              ${state.authError ? `<div class="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-200">${esc(state.authError)}</div>` : ""}
+
+              <button type="submit" class="w-full rounded-xl bg-brand-600 hover:bg-brand-500 py-2.5 text-sm font-semibold text-white">
+                ${isSignup ? "Start Ordering with Genie" : "Sign In"}
+              </button>
+            </form>
+
+            <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
+              <span>Want instant test access?</span>
+              <button onclick="quickEvalLogin()" class="text-brand-500 hover:underline font-medium">1-Click Demo User →</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTrace(trace) {
+      if (!trace || !trace.length) return "";
+      const names = [...new Set(trace.map(t => t.name))].join(", ");
+      return `
+        <details class="mb-2 rounded-xl border border-white/10 bg-black/30 text-xs overflow-hidden">
+          <summary class="px-3 py-2 cursor-pointer text-zinc-300 hover:bg-white/5">
+            🔧 ${trace.length} MCP tool call${trace.length > 1 ? "s" : ""} <span class="text-zinc-500">(${esc(names)})</span>
+          </summary>
+          <div class="border-t border-white/10 divide-y divide-white/5 max-h-60 overflow-y-auto p-2.5 space-y-2">
+            ${trace.map(t => `
+              <div>
+                <div class="flex justify-between font-mono">
+                  <span class="text-brand-500 font-semibold">${esc(t.name)}</span>
+                  <span class="${t.is_error ? 'text-red-400' : 'text-emerald-400'}">${t.is_error ? 'blocked/error' : 'ok'}</span>
+                </div>
+                <pre class="text-[10px] text-zinc-400 bg-white/5 rounded p-1.5 mt-1 overflow-x-auto">${esc(JSON.stringify(t.arguments, null, 2))}</pre>
+                ${t.result !== undefined ? `<pre class="text-[10px] text-zinc-300 bg-black/40 rounded p-1.5 mt-1 overflow-x-auto max-h-28">${esc(typeof t.result === 'string' ? t.result : JSON.stringify(t.result, null, 2).slice(0, 600))}</pre>` : ""}
+              </div>
+            `).join("")}
+          </div>
+        </details>
+      `;
+    }
+
+    function renderApp() {
+      const u = state.user;
+      const c = state.cart;
+      const isEmpty = !c || !c.items || c.items.length === 0;
+      const badgeColors = {
+        PLACED: "bg-blue-500/20 text-blue-300 border-blue-500/40",
+        ACCEPTED: "bg-indigo-500/20 text-indigo-300 border-indigo-500/40",
+        PREPARING: "bg-amber-500/20 text-amber-300 border-amber-500/40",
+        OUT_FOR_DELIVERY: "bg-purple-500/20 text-purple-300 border-purple-500/40",
+        DELIVERED: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
+        CANCELLED: "bg-red-500/20 text-red-300 border-red-500/40",
+      };
+
+      return `
+        <div class="h-screen flex bg-[#0b0d12] text-zinc-100 overflow-hidden">
+          <!-- Left Sidebar -->
+          <aside class="w-72 shrink-0 border-r border-white/10 bg-[#10131b] flex flex-col">
+            <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between">
+              <span class="font-bold">🔥 Twiggy Genie</span>
+              <button onclick="logout()" class="text-xs text-zinc-400 hover:text-white">Sign out</button>
+            </div>
+            <div class="p-4 border-b border-white/10 space-y-2">
+              <div class="text-sm font-semibold truncate">${esc(u.full_name || u.email)}</div>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <span class="rounded-full bg-brand-600/20 text-orange-300 border border-brand-500/30 px-2 py-0.5">${esc(u.city)}</span>
+                <span class="rounded-full bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 uppercase">${esc(u.diet)}</span>
+                ${u.budget ? `<span class="rounded-full bg-white/5 text-zinc-300 border border-white/10 px-2 py-0.5">₹${u.budget}</span>` : ""}
+              </div>
+              ${u.allergens?.length ? `<p class="text-[11px] text-red-300">Allergens: ${esc(u.allergens.join(", "))}</p>` : ""}
+              <button onclick="newChat()" class="w-full mt-1 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 py-1.5 text-xs">↻ New Chat</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 space-y-2.5">
+              <div class="text-[11px] uppercase tracking-wider text-zinc-400">📦 Recent Orders</div>
+              ${state.orders.length === 0 ? `<p class="text-xs text-zinc-500">No orders yet.</p>` : state.orders.map(o => `
+                <div class="rounded-xl border border-white/10 bg-black/25 p-2.5 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-xs font-semibold">${esc(o.order_code)}</span>
+                    <span class="text-[10px] border rounded-full px-2 py-0.5 ${badgeColors[o.status] || ''}">${esc(o.status)}</span>
+                  </div>
+                  <p class="text-xs text-zinc-300 truncate">${esc(o.restaurant?.name || o.restaurant?.id)}</p>
+                  <div class="flex justify-between text-[11px] text-zinc-400"><span>₹${o.total}</span><span>ETA ${o.eta_minutes}m</span></div>
+                  ${o.cancellable ? `<button onclick="cancelOrd('${o.order_id}')" class="w-full rounded-lg border border-red-500/30 bg-red-500/10 py-1 text-[11px] text-red-300">Cancel order</button>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          </aside>
+
+          <!-- Center Chat -->
+          <main class="flex-1 flex flex-col min-w-0">
+            <header class="px-5 py-3 border-b border-white/10 flex items-center justify-between bg-[#0d1017]">
+              <div>
+                <h2 class="text-sm font-semibold">Chat with Genie</h2>
+                <p class="text-[11px] text-zinc-400">Calls /mcp with your token · <a href="/docs" target="_blank" class="text-brand-500 hover:underline">API Docs</a></p>
+              </div>
+              <span class="text-[11px] text-emerald-400">🛡️ Guardrails active</span>
+            </header>
+
+            <div id="chatScroll" class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+              ${state.messages.length === 0 ? `
+                <div class="max-w-lg mx-auto mt-14 text-center space-y-4">
+                  <div class="text-3xl">🔥</div>
+                  <h3 class="text-lg font-bold">What are you craving in ${esc(u.city)}?</h3>
+                  <p class="text-xs text-zinc-400">Genie enforces your ${esc(u.diet)} diet, blocks allergens, strips restaurant descriptions, and waits for your explicit yes before ordering.</p>
+                  <div class="flex flex-wrap justify-center gap-2 pt-2">
+                    ${QUICK_PROMPTS.map(q => `<button onclick="sendChat(${esc(JSON.stringify(q))})" class="rounded-full border border-white/10 bg-white/5 hover:bg-brand-600/20 px-3 py-1.5 text-xs text-zinc-300">${esc(q)}</button>`).join("")}
+                  </div>
+                </div>
+              ` : state.messages.map(m => `
+                <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[78%]">
+                    ${m.role === 'assistant' ? renderTrace(m.trace) : ""}
+                    <div class="rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap ${m.role === 'user' ? 'bg-brand-600 text-white' : 'bg-white/5 border border-white/10 text-zinc-100'}">${esc(m.content)}</div>
+                    ${m.preview ? `
+                      <div class="mt-2 rounded-xl border border-brand-500/40 bg-brand-500/10 p-3 text-xs">
+                        <div class="font-semibold text-orange-300">Order preview ready — ₹${m.preview.total} (${m.preview.eta_minutes} min ETA)</div>
+                        <p class="text-zinc-300">Reply "yes" or "haan" to confirm.</p>
+                      </div>
+                    ` : ""}
+                    ${m.order ? `
+                      <div class="mt-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs flex justify-between">
+                        <span class="font-semibold text-emerald-300">Placed ${esc(m.order.order_code)} · ₹${m.order.total}</span>
+                        <span class="font-mono text-emerald-200">${esc(m.order.status)}</span>
+                      </div>
+                    ` : ""}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+
+            ${state.statusError ? `<div class="mx-5 mb-2 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-200">${esc(state.statusError)}</div>` : ""}
+
+            <form onsubmit="onSendForm(event)" class="p-4 border-t border-white/10 bg-[#0d1017] flex gap-2">
+              <input id="chatInput" type="text" placeholder='Try: "spicy veg under 300" or "haan kar do"' ${state.streaming ? "disabled" : ""} class="flex-1 rounded-xl border border-white/10 bg-black/30 px-4 py-2.5 text-sm outline-none focus:border-brand-500" />
+              <button type="submit" ${state.streaming ? "disabled" : ""} class="rounded-xl bg-brand-600 hover:bg-brand-500 px-4 py-2.5 text-sm font-medium text-white">Send</button>
+            </form>
+          </main>
+
+          <!-- Right Cart Panel -->
+          <aside class="w-80 shrink-0 border-l border-white/10 bg-[#10131b] flex flex-col">
+            <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between">
+              <span class="font-semibold text-sm">🛒 Live Cart ${!isEmpty ? `(${c.item_count})` : ""}</span>
+              ${!isEmpty ? `<button onclick="doClearCart()" class="text-xs text-zinc-400 hover:text-red-400">Clear</button>` : ""}
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 space-y-3">
+              ${isEmpty ? `
+                <div class="h-full flex flex-col items-center justify-center text-center text-zinc-500">
+                  <p class="text-sm font-medium text-zinc-400">Your cart is empty</p>
+                  <p class="text-xs mt-1">Ask Genie for something spicy, Jain, or under ₹300.</p>
+                </div>
+              ` : `
+                ${c.restaurant ? `
+                  <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+                    <div class="flex justify-between text-sm font-semibold"><span>${esc(c.restaurant.name)}</span><span class="text-amber-400">★ ${c.restaurant.rating.toFixed(1)}</span></div>
+                    <div class="text-[11px] text-zinc-400 mt-1">${esc(c.restaurant.cuisine)} · ${c.eta_minutes ? `${c.eta_minutes} min` : ""}</div>
+                  </div>
+                ` : ""}
+                ${c.items.map(it => `
+                  <div class="rounded-xl border border-white/10 bg-black/25 p-3 flex justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-sm font-medium truncate">${esc(it.name)}</p>
+                      <p class="text-[11px] text-zinc-400">₹${it.price} · ${esc(it.veg_type)}${it.jain_friendly ? " · Jain" : ""}</p>
+                    </div>
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                      <span class="text-sm font-semibold">₹${it.line_total}</span>
+                      <div class="flex items-center gap-1.5 rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-xs">
+                        <button onclick="qty('${it.id}', ${it.quantity - 1})">−</button>
+                        <span>${it.quantity}</span>
+                        <button onclick="qty('${it.id}', ${it.quantity + 1})">+</button>
+                      </div>
+                    </div>
+                  </div>
+                `).join("")}
+                ${c.over_budget ? `<div class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-200">Total ₹${c.total} exceeds budget ₹${c.user_budget}.</div>` : ""}
+                ${c.requires_high_value_confirm ? `<div class="rounded-xl border border-red-500/40 bg-red-500/10 p-2.5 text-xs text-red-200">High-value (&gt; ₹2,000): requires 2nd confirmation.</div>` : ""}
+              `}
+            </div>
+            ${!isEmpty ? `
+              <div class="p-4 border-t border-white/10 space-y-2.5 bg-[#0d1017] text-xs">
+                <div class="flex justify-between font-semibold text-sm"><span>Total</span><span>₹${c.total}</span></div>
+                ${!state.preview
+                  ? `<button onclick="doPreview()" class="w-full rounded-xl bg-brand-600 hover:bg-brand-500 py-2.5 text-sm font-semibold text-white">Preview Order</button>`
+                  : (state.preview.requires_high_value_confirm && !state.highValueAck)
+                    ? `<button onclick="ackHV()" class="w-full rounded-xl bg-amber-600 hover:bg-amber-500 py-2.5 text-sm font-semibold text-white">Confirm ₹${state.preview.total} (Step 1/2)</button>`
+                    : `<button onclick="doPlace()" class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 text-sm font-semibold text-white">Place Order (₹${state.preview.total})</button>`
+                }
+              </div>
+            ` : ""}
+          </aside>
+        </div>
+      `;
+    }
+
+    function render() {
+      document.getElementById("app").innerHTML = (state.token && state.user) ? renderApp() : renderAuth();
+      const cs = document.getElementById("chatScroll");
+      if (cs) cs.scrollTop = cs.scrollHeight;
+    }
+
+    window.setAuthMode = (m) => { state.authMode = m; state.authError = null; render(); };
+    window.toggleAllergen = (a) => {
+      state.signupAllergens = state.signupAllergens.includes(a) ? state.signupAllergens.filter(x => x !== a) : [...state.signupAllergens, a];
+      render();
+    };
+    window.submitAuth = async (e) => {
+      e.preventDefault();
+      state.authError = null;
+      try {
+        let res;
+        if (state.authMode === "login") {
+          res = await api("/api/auth/login", { method: "POST", body: JSON.stringify({ email: f_email.value, password: f_pass.value }) });
+        } else {
+          res = await api("/api/auth/signup", {
+            method: "POST",
+            body: JSON.stringify({
+              email: f_email.value, password: f_pass.value, full_name: f_name.value,
+              city: f_city.value, delivery_address: f_addr.value, diet: f_diet.value,
+              allergens: state.signupAllergens, budget: f_budget.value ? Number(f_budget.value) : null
+            })
+          });
+        }
+        state.token = res.token; state.user = res.user;
+        localStorage.setItem("twiggy_token", res.token);
+        await refreshData();
+      } catch (err) {
+        state.authError = err.message; render();
+      }
+    };
+    window.quickEvalLogin = async () => {
+      try {
+        const res = await api("/api/eval/token", { method: "POST", body: JSON.stringify({ diet: "veg", allergens: ["peanut"], city: "Bengaluru", budget: 500 }) });
+        state.token = res.token; state.user = res.profile;
+        localStorage.setItem("twiggy_token", res.token);
+        await refreshData();
+      } catch (err) { state.authError = err.message; render(); }
+    };
+    window.logout = () => {
+      localStorage.removeItem("twiggy_token");
+      Object.assign(state, { token: null, user: null, cart: null, preview: null, orders: [], messages: [], sessionId: null });
+      render();
+    };
+    window.newChat = () => { state.sessionId = null; state.messages = []; render(); };
+    window.onSendForm = (e) => { e.preventDefault(); const inp = document.getElementById("chatInput"); if (inp) sendChat(inp.value); };
+    window.sendChat = async (raw) => {
+      const text = (raw || "").trim();
+      if (!text || state.streaming) return;
+      state.statusError = null;
+      state.messages.push({ role: "user", content: text });
+      const assistant = { role: "assistant", content: "Thinking...", trace: [] };
+      state.messages.push(assistant);
+      state.streaming = true;
+      render();
+      try {
+        const resp = await fetch("/api/chat/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.token}`, Accept: "text/event-stream" },
+          body: JSON.stringify({ message: text, session_id: state.sessionId })
+        });
+        if (!resp.ok || !resp.body) throw new Error(`Stream error (${resp.status})`);
+        const reader = resp.body.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const parts = buf.split("\n\n");
+          buf = parts.pop() || "";
+          for (const chunk of parts) {
+            for (const line of chunk.split("\n")) {
+              if (!line.startsWith("data:")) continue;
+              const evt = JSON.parse(line.slice(5).trim());
+              if (evt.type === "session") state.sessionId = evt.session_id;
+              else if (evt.type === "tool_call") assistant.trace.push({ name: evt.name, arguments: evt.arguments || {} });
+              else if (evt.type === "tool_result") {
+                const idx = assistant.trace.findIndex(t => t.name === evt.name && t.result === undefined);
+                const entry = { name: evt.name, arguments: evt.arguments || {}, is_error: evt.is_error, result: evt.result };
+                if (idx >= 0) assistant.trace[idx] = entry; else assistant.trace.push(entry);
+              } else if (evt.type === "preview") { assistant.preview = evt.preview; state.preview = evt.preview; state.highValueAck = false; }
+              else if (evt.type === "order") { assistant.order = evt.order; state.preview = null; state.highValueAck = false; }
+              else if (evt.type === "delta") assistant.content = evt.content;
+              else if (evt.type === "error") assistant.content = evt.error;
+              render();
+            }
+          }
+        }
+        await refreshData();
+      } catch (err) {
+        state.statusError = err.message;
+      } finally {
+        state.streaming = false; render();
+      }
+    };
+    window.qty = async (id, q) => { try { state.cart = await api(`/api/cart/items/${id}`, { method: "PATCH", body: JSON.stringify({ quantity: q }) }); state.preview = null; render(); } catch (e) { state.statusError = e.message; render(); } };
+    window.doClearCart = async () => { state.cart = await api("/api/cart", { method: "DELETE" }); state.preview = null; render(); };
+    window.doPreview = async () => { try { state.preview = await api("/api/orders/preview", { method: "POST" }); state.highValueAck = false; render(); } catch (e) { state.statusError = e.message; render(); } };
+    window.ackHV = () => { state.highValueAck = true; render(); };
+    window.doPlace = async () => {
+      try {
+        const o = await api("/api/orders", { method: "POST", body: JSON.stringify({ confirmation_id: state.preview.confirmation_id, confirm_high_value: Boolean(state.preview.requires_high_value_confirm) }) });
+        state.preview = null; state.highValueAck = false;
+        state.messages.push({ role: "assistant", content: `Order ${o.order_code} placed!`, order: o });
+        await refreshData();
+      } catch (e) { state.statusError = e.message; render(); }
+    };
+    window.cancelOrd = async (id) => { try { await api(`/api/orders/${id}/cancel`, { method: "POST", body: JSON.stringify({ reason: "Cancelled from UI" }) }); await refreshData(); } catch (e) { state.statusError = e.message; render(); } };
+
+    init();
+  </script>
+</body>
+</html>
