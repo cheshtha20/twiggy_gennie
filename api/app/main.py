@@ -1,6 +1,7 @@
 """FastAPI application entrypoint mounting REST (/api/*) and MCP (/mcp)."""
-from fastapi.middleware.cors import CORSMiddleware
 from __future__ import annotations
+from fastapi.middleware.cors import CORSMiddleware
+
 
 from contextlib import asynccontextmanager
 from pathlib import Path
