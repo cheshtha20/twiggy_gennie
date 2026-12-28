@@ -1,8 +1,5 @@
 """FastAPI application entrypoint mounting REST (/api/*) and MCP (/mcp)."""
-from __future__ import annotations
-from fastapi.middleware.cors import CORSMiddleware
-
-
+#from __future__ import annotations
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -39,15 +36,21 @@ def create_app() -> FastAPI:
     )
     application.state.mcp_server = mcp_server
 
-    app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "https://twiggy-gennie-5up2-misq6jula-cheshtha.vercel.app",
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+    cors_origins = list(
+        dict.fromkeys(
+            [
+                *settings.cors_origin_list,
+                "https://twiggy-gennie-5up2-misq6jula-cheshtha.vercel.app",
+            ]
+        )
+    )
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
     @application.exception_handler(DomainError)
     async def domain_error_handler(request: Request, exc: DomainError) -> JSONResponse:
